@@ -67,3 +67,15 @@ def compare_by_target(df: pd.DataFrame, target: str,
         columns=[target, *(exclude or [])])
     table = numbers.groupby(df[target]).agg(["mean", "median"]).T
     return table.unstack()
+
+
+def categorical_frequencies(df: pd.DataFrame) -> pd.DataFrame:
+    """Число бронирований и доля каждой категории, включая пропуски."""
+    tables = {}
+    for column in df.select_dtypes(exclude="number"):
+        counts = df[column].value_counts(dropna=False)
+        tables[column] = pd.DataFrame({
+            "броней": counts,
+            "доля, %": counts / len(df) * 100,
+        })
+    return pd.concat(tables, names=["признак", "значение"])
