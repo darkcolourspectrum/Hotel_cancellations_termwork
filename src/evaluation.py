@@ -2,7 +2,12 @@
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (
-    accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score,
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
 )
 
 
@@ -10,9 +15,9 @@ def metrics(y, probability, threshold):
     """Положительный класс соответствует отмене, равенство порогу дает сигнал."""
     signal = np.asarray(probability) >= threshold
     tn, fp, fn, tp = confusion_matrix(y, signal, labels=[0, 1]).ravel()
-    return dict(ROC_AUC=roc_auc_score(y, probability), accuracy=accuracy_score(y, signal),
-                precision=precision_score(y, signal, zero_division=0), recall=recall_score(y, signal),
-                F1=f1_score(y, signal), TN=tn, FP=fp, FN=fn, TP=tp)
+    return {"ROC_AUC": roc_auc_score(y, probability), "accuracy": accuracy_score(y, signal),
+                "precision": precision_score(y, signal, zero_division=0), "recall": recall_score(y, signal),
+                "F1": f1_score(y, signal), "TN": tn, "FP": fp, "FN": fn, "TP": tp}
 
 
 def choose_threshold(y, probability, miss_cost):
@@ -28,9 +33,11 @@ def choose_threshold(y, probability, miss_cost):
 
 def segment_errors(category, y, signals):
     """Числа ошибок и условные частоты с разными знаменателями."""
+    y = np.asarray(y)
     frames = []
     for model, signal in signals.items():
-        rows = pd.DataFrame({"группа": category.reset_index(drop=True), "отмен": np.asarray(y),
+        signal = np.asarray(signal, dtype=bool)
+        rows = pd.DataFrame({"группа": category.reset_index(drop=True), "отмен": y,
                              "FP": (y == 0) & signal, "FN": (y == 1) & ~signal})
         counts = rows.groupby("группа", observed=True).agg(
             брони=("отмен", "size"), отмен=("отмен", "sum"), FP=("FP", "sum"), FN=("FN", "sum"))

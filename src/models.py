@@ -10,7 +10,10 @@ from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import make_scorer, precision_score
 from sklearn.model_selection import (
-    GridSearchCV, ParameterSampler, RandomizedSearchCV, cross_validate,
+    GridSearchCV,
+    ParameterSampler,
+    RandomizedSearchCV,
+    cross_validate,
 )
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -37,7 +40,7 @@ def pipeline(model):
 
 def tune_models(X, y, folds):
     """Сравнить веса на одних и тех же конфигурациях каждой модели."""
-    settings = dict(cv=folds, scoring=SCORING, refit="roc_auc", error_score="raise")
+    settings = {"cv": folds, "scoring": SCORING, "refit": "roc_auc", "error_score": "raise"}
     linear = GridSearchCV(
         pipeline(LogisticRegression(solver="liblinear", max_iter=1000, random_state=SEED)),
         {"model__C": [0.1, 1, 10], "model__l1_ratio": [1.0, 0.0],
